@@ -21,6 +21,8 @@ from app.config import settings, BASE_DIR
 from app.seed_data import (
     SEED_BITACORAS_SENSORES,
     SEED_DISPOSITIVOS_SEGURIDAD,
+    SEED_HONEYPOT_CONFIGS,
+    SEED_HONEYPOT_EVENTOS,
     SEED_LECTURAS_SENSORES,
     SEED_RUTINAS_RIEGO,
     SEED_USUARIOS,
@@ -42,13 +44,19 @@ class DatabaseManager:
         uri = settings.MONGODB_URI
         if uri and "<usuario>" not in uri and "tu_usuario" not in uri:
             try:
-                self.client = MongoClient(uri, serverSelectionTimeoutMS=4000)
+                self.client = MongoClient(
+                    uri,
+                    serverSelectionTimeoutMS=4000,
+                    maxPoolSize=20,
+                    minPoolSize=2,
+                )
                 self.client.admin.command("ping")
                 self.db = self.client[settings.DATABASE_NAME]
                 self.using_mongodb = True
                 self.connection_status = f"Conectado a MongoDB ({settings.DATABASE_NAME})"
                 print(f"[DB] {self.connection_status}")
                 self._ensure_mongodb_seeded()
+                self._ensure_indexes()
                 return
             except PyMongoError as e:
                 print(f"[DB] No se pudo conectar a MongoDB ({e}). Activando almacén local de respaldo.")
@@ -67,11 +75,25 @@ class DatabaseManager:
             "lecturas_sensores": SEED_LECTURAS_SENSORES,
             "rutinas_riego": SEED_RUTINAS_RIEGO,
             "bitacoras_sensores": SEED_BITACORAS_SENSORES,
+            "honeypot_configs": SEED_HONEYPOT_CONFIGS,
+            "honeypot_eventos": SEED_HONEYPOT_EVENTOS,
         }
         for col_name, seed_items in collections_map.items():
             if self.db[col_name].count_documents({}) == 0:
                 self.db[col_name].insert_many(copy.deepcopy(seed_items))
                 print(f"[DB Seed] Colección '{col_name}' inicializada con {len(seed_items)} documentos.")
+
+    def _ensure_indexes(self):
+        """Crea índices en campos de filtrado frecuente para acelerar consultas en Atlas."""
+        if not self.using_mongodb or self.db is None:
+            return
+        try:
+            for col in ("dispositivos_seguridad", "lecturas_sensores", "rutinas_riego", "bitacoras_sensores", "honeypot_configs", "honeypot_eventos"):
+                self.db[col].create_index("agricultor_id")
+            self.db["dispositivos_seguridad"].create_index("dispositivo_id")
+            self.db["usuarios"].create_index("email")
+        except PyMongoError:
+            pass
 
     def _load_or_init_local_store(self):
         if LOCAL_STORE_PATH.exists():
@@ -98,6 +120,8 @@ class DatabaseManager:
             "lecturas_sensores": copy.deepcopy(SEED_LECTURAS_SENSORES),
             "rutinas_riego": copy.deepcopy(SEED_RUTINAS_RIEGO),
             "bitacoras_sensores": copy.deepcopy(SEED_BITACORAS_SENSORES),
+            "honeypot_configs": copy.deepcopy(SEED_HONEYPOT_CONFIGS),
+            "honeypot_eventos": copy.deepcopy(SEED_HONEYPOT_EVENTOS),
         }
         if self.using_mongodb and self.db is not None:
             for col_name, docs in seed_map.items():
@@ -118,6 +142,18 @@ class DatabaseManager:
                 d["_id"] = str(d["_id"])
             return docs
         return copy.deepcopy(self._local_data.get(collection, []))
+
+    def find_many(self, collection: str, filters: Dict[str, Any]) -> List[Dict[str, Any]]:
+        if self.using_mongodb and self.db is not None:
+            docs = list(self.db[collection].find(filters))
+            for d in docs:
+                d["_id"] = str(d["_id"])
+            return docs
+        return [
+            copy.deepcopy(item)
+            for item in self._local_data.get(collection, [])
+            if all(item.get(k) == v for k, v in filters.items())
+        ]
 
     def find_one(self, collection: str, filters: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if self.using_mongodb and self.db is not None:

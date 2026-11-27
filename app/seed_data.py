@@ -8,13 +8,15 @@ Incluye las 4 colecciones del diagrama de Base de Datos:
 + Colección de usuarios para el Login.
 """
 
+from app.security import hash_password
+
 SEED_USUARIOS = [
     {
         "_id": "usr_001",
         "agricultor_id": "AGR-UTC-01",
         "nombre": "Ing. Monserrat Valdivia",
         "email": "admin@agrosmart.mx",
-        "password": "admin123",
+        "password": hash_password("admin123"),
         "rol": "Administradora de Riego e IA",
         "unidad_produccion": "Rancho Experimental UTC - Calvillo",
     },
@@ -23,7 +25,7 @@ SEED_USUARIOS = [
         "agricultor_id": "AGR-UTC-02",
         "nombre": "Carlos Mendoza",
         "email": "campo@agrosmart.mx",
-        "password": "campo123",
+        "password": hash_password("campo123"),
         "rol": "Operador de Campo y Fitosanidad",
         "unidad_produccion": "Invernaderos Hidropónicos Sur",
     },
@@ -32,6 +34,7 @@ SEED_USUARIOS = [
 SEED_DISPOSITIVOS_SEGURIDAD = [
     {
         "_id": "disp_001",
+        "agricultor_id": "AGR-UTC-01",
         "dispositivo_id": "ESP32-CIRCUITO-01",
         "nombre_circuito": "Circuito 1 — Guayaba y Maíz (Riego Rodado)",
         "sector_id": "Sector Norte - Parcela A1",
@@ -49,6 +52,7 @@ SEED_DISPOSITIVOS_SEGURIDAD = [
     },
     {
         "_id": "disp_002",
+        "agricultor_id": "AGR-UTC-01",
         "dispositivo_id": "ESP32-CIRCUITO-02",
         "nombre_circuito": "Circuito 2 — Fresa y Jitomate NFT (Hidropónico)",
         "sector_id": "Invernadero Hidropónico B2",
@@ -66,6 +70,7 @@ SEED_DISPOSITIVOS_SEGURIDAD = [
     },
     {
         "_id": "disp_003",
+        "agricultor_id": "AGR-UTC-02",
         "dispositivo_id": "ESP32-CIRCUITO-03",
         "nombre_circuito": "Circuito 3 — Hortalizas de Hoja (Cama Sustrato)",
         "sector_id": "Sector Sur - Parcela C1",
@@ -86,6 +91,7 @@ SEED_DISPOSITIVOS_SEGURIDAD = [
 SEED_LECTURAS_SENSORES = [
     {
         "_id": "lec_001",
+        "agricultor_id": "AGR-UTC-01",
         "dispositivo_id": "ESP32-CIRCUITO-01",
         "timestamp": "2026-11-09T10:45:00",
         "tipo_cultivo": "rodado",
@@ -102,6 +108,7 @@ SEED_LECTURAS_SENSORES = [
     },
     {
         "_id": "lec_002",
+        "agricultor_id": "AGR-UTC-01",
         "dispositivo_id": "ESP32-CIRCUITO-02",
         "timestamp": "2026-11-09T10:48:00",
         "tipo_cultivo": "hidroponico",
@@ -118,6 +125,7 @@ SEED_LECTURAS_SENSORES = [
     },
     {
         "_id": "lec_003",
+        "agricultor_id": "AGR-UTC-02",
         "dispositivo_id": "ESP32-CIRCUITO-03",
         "timestamp": "2026-11-09T10:40:00",
         "tipo_cultivo": "rodado",
@@ -134,6 +142,7 @@ SEED_LECTURAS_SENSORES = [
     },
     {
         "_id": "lec_004",
+        "agricultor_id": "AGR-UTC-01",
         "dispositivo_id": "ESP32-CIRCUITO-01",
         "timestamp": "2026-11-09T08:00:00",
         "tipo_cultivo": "rodado",
@@ -150,6 +159,7 @@ SEED_LECTURAS_SENSORES = [
     },
     {
         "_id": "lec_005",
+        "agricultor_id": "AGR-UTC-01",
         "dispositivo_id": "ESP32-CIRCUITO-02",
         "timestamp": "2026-11-09T08:00:00",
         "tipo_cultivo": "hidroponico",
@@ -169,6 +179,7 @@ SEED_LECTURAS_SENSORES = [
 SEED_RUTINAS_RIEGO = [
     {
         "_id": "rut_001",
+        "agricultor_id": "AGR-UTC-01",
         "dispositivo_id": "ESP32-CIRCUITO-01",
         "sector_id": "Sector Norte - Parcela A1",
         "tipo_cultivo": "rodado",
@@ -187,6 +198,7 @@ SEED_RUTINAS_RIEGO = [
     },
     {
         "_id": "rut_002",
+        "agricultor_id": "AGR-UTC-01",
         "dispositivo_id": "ESP32-CIRCUITO-02",
         "sector_id": "Invernadero Hidropónico B2",
         "tipo_cultivo": "hidroponico",
@@ -205,6 +217,7 @@ SEED_RUTINAS_RIEGO = [
     },
     {
         "_id": "rut_003",
+        "agricultor_id": "AGR-UTC-02",
         "dispositivo_id": "ESP32-CIRCUITO-03",
         "sector_id": "Sector Sur - Parcela C1",
         "tipo_cultivo": "rodado",
@@ -268,5 +281,74 @@ SEED_BITACORAS_SENSORES = [
             "palabras_clave": ["revisión rutinaria", "vigor saludable", "follaje verde", "sin rastro"],
             "plaga_detectada": "Ninguna (Cultivo Sano)",
         },
+    },
+]
+
+SEED_HONEYPOT_CONFIGS = [
+    {
+        "_id": "hpc_001",
+        "agricultor_id": "AGR-UTC-01",
+        "nombre_nodo": "agrosmart_honeypot (Conpot ICS/SCADA + Dozzle)",
+        "vm_ip": "192.168.120.52",
+        "dozzle_port": 8080,
+        "technodrome_port": 8800,
+        "dozzle_url": "http://192.168.120.52:8080",
+        "technodrome_url": "http://192.168.120.52:8800",
+        "activo": True,
+    },
+]
+
+SEED_HONEYPOT_EVENTOS = [
+    {
+        "_id": "hp_001",
+        "agricultor_id": "AGR-UTC-01",
+        "timestamp": "2026-11-24T21:14:22",
+        "ip_origen": "192.168.120.45",
+        "puerto_destino": 8800,
+        "protocolo": "HTTP (Technodrome)",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Nmap-NSE",
+        "detalle": "Acceso al panel industrial falso Technodrome sin autenticación. Sesión capturada en Conpot.",
+        "severidad": "Media",
+        "ioc_detectado": "Reconocimiento Web HMI",
+        "nodo_honeypot": "agrosmart_honeypot (192.168.120.52)",
+    },
+    {
+        "_id": "hp_002",
+        "agricultor_id": "AGR-UTC-01",
+        "timestamp": "2026-11-24T21:20:05",
+        "ip_origen": "192.168.120.45",
+        "puerto_destino": 5020,
+        "protocolo": "Modbus TCP",
+        "user_agent": "pymodbus-client/3.6",
+        "detalle": "Intento de lectura de bobinas (coils) y registros de válvulas de riego en puerto Modbus emulado.",
+        "severidad": "Crítica",
+        "ioc_detectado": "Sondeo Actuadores Modbus",
+        "nodo_honeypot": "agrosmart_honeypot (192.168.120.52)",
+    },
+    {
+        "_id": "hp_003",
+        "agricultor_id": "AGR-UTC-01",
+        "timestamp": "2026-11-24T21:35:18",
+        "ip_origen": "192.168.120.99",
+        "puerto_destino": 10201,
+        "protocolo": "S7Comm (Siemens S7)",
+        "user_agent": "nmap -Pn -sT -sV",
+        "detalle": "Consulta de identificación de PLC Siemens S7 y firmware en entorno aislado Docker.",
+        "severidad": "Alta",
+        "ioc_detectado": "Fingerprinting PLC S7",
+        "nodo_honeypot": "agrosmart_honeypot (192.168.120.52)",
+    },
+    {
+        "_id": "hp_004",
+        "agricultor_id": "AGR-UTC-01",
+        "timestamp": "2026-11-24T21:42:50",
+        "ip_origen": "192.168.120.112",
+        "puerto_destino": 2121,
+        "protocolo": "FTP (/data/ftp/)",
+        "user_agent": "Hydra / FTP BruteForce",
+        "detalle": "Múltiples intentos de autenticación por fuerza bruta y prueba de carga de firmware falso.",
+        "severidad": "Alta",
+        "ioc_detectado": "Fuerza Bruta FTP",
+        "nodo_honeypot": "agrosmart_honeypot (192.168.120.52)",
     },
 ]

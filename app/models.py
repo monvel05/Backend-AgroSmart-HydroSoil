@@ -45,6 +45,7 @@ class SeguridadDispositivo(BaseModel):
 
 class DispositivoSeguridad(BaseModel):
     id: Optional[str] = Field(default=None, alias="_id")
+    agricultor_id: Optional[str] = "AGR-UTC-01"
     dispositivo_id: str
     estado_actual: str = Field(default="Activo", description="Activo | En Riego | Alerta | Inactivo")
     seguridad: SeguridadDispositivo
@@ -55,6 +56,7 @@ class DispositivoSeguridad(BaseModel):
     tipo_cultivo: Optional[str] = "rodado"
     valvula_abierta: Optional[bool] = False
     area_cobertura_m2: Optional[float] = 250.0
+    sensores: Optional[List[str]] = Field(default_factory=lambda: ["humedad_suelo", "ph", "ec", "valvula"])
 
     class Config:
         populate_by_name = True
@@ -68,6 +70,16 @@ class NuevoCircuitoRequest(BaseModel):
     ip_asignada: str = "192.168.1.110"
     tipo: str = "ESP32 + Sensores pH/EC/Humedad + Electroválvula"
     area_cobertura_m2: float = 250.0
+    sensores: List[str] = Field(default_factory=lambda: ["humedad_suelo", "ph", "ec", "valvula"])
+
+
+class EditarCircuitoRequest(BaseModel):
+    nombre_circuito: str
+    sector_id: str
+    tipo_cultivo: str = "rodado"
+    ip_asignada: str = "192.168.1.110"
+    area_cobertura_m2: float = 250.0
+    sensores: List[str] = Field(default_factory=lambda: ["humedad_suelo", "ph", "ec", "valvula"])
 
 
 # ==============================================================================
@@ -87,6 +99,7 @@ class UbicacionSensor(BaseModel):
 
 class LecturaSensor(BaseModel):
     id: Optional[str] = Field(default=None, alias="_id")
+    agricultor_id: Optional[str] = "AGR-UTC-01"
     dispositivo_id: str
     lecturas: LecturasDetalle
     timestamp: str
@@ -121,6 +134,7 @@ class ParametrosOptimizados(BaseModel):
 
 class RutinaRiego(BaseModel):
     id: Optional[str] = Field(default=None, alias="_id")
+    agricultor_id: Optional[str] = "AGR-UTC-01"
     algoritmo_utilizado: str
     estado: str = Field(..., description="Programado | En Curso | Completado | Manual Activo | Cancelado")
     fecha_programada: str
@@ -178,3 +192,24 @@ class RegisterRequest(BaseModel):
     password: str
     rol: str = "Agricultor Senior / Administrador"
     agricultor_id: Optional[str] = None
+
+
+# ==============================================================================
+# 6. HONEYPOT ICS/SCADA (Conpot + Dozzle)
+# ==============================================================================
+class HoneypotEventoRequest(BaseModel):
+    ip_origen: str = "192.168.120.88"
+    puerto_destino: int = 5020
+    protocolo: str = "Modbus TCP"
+    user_agent: Optional[str] = "Nmap Scripting Engine / Modbus Probe"
+    detalle: str = "Sondeo de registros PLC y lectura de estado de válvulas en entorno señuelo."
+    severidad: str = "Alta"
+    ioc_detectado: Optional[str] = "Escaneo ICS/SCADA"
+    agricultor_id: Optional[str] = None
+
+
+class HoneypotConfigRequest(BaseModel):
+    nombre_nodo: str = "agrosmart_honeypot (Conpot ICS/SCADA)"
+    vm_ip: str = "192.168.120.52"
+    dozzle_port: int = 8080
+    technodrome_port: int = 8800

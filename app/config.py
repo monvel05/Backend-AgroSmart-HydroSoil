@@ -19,6 +19,9 @@ class Settings:
     PLAGUE_VECTORIZER_FILE: Path = BASE_DIR / os.getenv(
         "PLAGUE_VECTORIZER_FILE", "ai_models/vectorizador_plagas.joblib"
     )
+    PLAGUE_CATEGORY_MODEL_FILE: Path = BASE_DIR / os.getenv(
+        "PLAGUE_CATEGORY_MODEL_FILE", "ai_models/modelo_categoria_plagas.joblib"
+    )
     IRRIGATION_MODEL_FILE: Path = BASE_DIR / os.getenv(
         "IRRIGATION_MODEL_FILE", "ai_models/modelo_prevision_riego.joblib"
     )
