@@ -273,9 +273,9 @@ class AIService:
             matches = []
             for p in item["patrones"]:
                 if p in texto_lower:
-                    # Ignorar menciones negadas explícitamente (ej. "sin gusanos", "no hay mosca blanca", "libre de")
+                    # Ignorar menciones negadas explícitamente (ej. "sin gusanos", "no hay mosca blanca", "ni pulgon")
                     negado = re.search(
-                        rf"\b(?:sin|no|no hay|libre de|ausencia de|ning[uú]n|ninguna|cero)\s+(?:rastro de\s+|presencia de\s+)?{re.escape(p)}\w*",
+                        rf"\b(?:sin|no|no hay|ni|libre de|ausencia de|ning[uú]n|ninguna|cero)\s+(?:rastro de\s+|presencia de\s+)?{re.escape(p)}\w*",
                         texto_lower,
                     )
                     if not negado:
@@ -291,9 +291,9 @@ class AIService:
         if self.plague_model is not None:
             try:
                 if self.plague_vectorizer is not None:
-                    # Remover frases negadas ("sin gusanos", "no hay hongos") antes de vectorizar
+                    # Remover frases negadas ("sin gusanos", "no hay mosca blanca", "ni pulgon") antes de vectorizar
                     texto_sin_negaciones = re.sub(
-                        r"\b(?:sin|no hay|libre de|ausencia de|cero)\s+(?:rastro de\s+|presencia de\s+)?\w+",
+                        r"\b(?:sin|no hay|ni|libre de|ausencia de|cero)\s+(?:rastro de\s+|presencia de\s+)?\w+(?:\s+(?:blanca|roja|negra|verde))?",
                         " ",
                         texto_raw,
                         flags=re.IGNORECASE,
